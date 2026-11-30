@@ -12,3 +12,19 @@ python3 -m http.server 8000
 - `index.html`: seções (hero, por que importa, proposta, como funciona, passos 1–3, ranking/linha do tempo, ação, fontes de dados, CTA)
 - `styles.css`: design (roxo `#6D3FE8`, tinta `#2A1B5C`, fonte Open Sans)
 - `app.js`: interações e **dados de exemplo** (`PAUTAS`, `PESSOAS`, `RANKING`, `ETAPAS`). Nomes, partidos e projetos são fictícios; troque pelos dados reais quando estiverem disponíveis.
+
+## Área logada (Firebase, plano Spark)
+
+- `firebase.js`: login (Google e e-mail/senha com verificação), pautas e pessoas seguidas no Firestore, avisos e push. Cole aqui o `firebaseConfig` e a chave VAPID.
+- `firebase-messaging-sw.js`: service worker do push (fica em `/cobrapauta/`).
+- `firestore.rules` e `firestore.indexes.json`: regras de segurança e índices de *collection group* (`pautas.pautaId`, `seguindo.pessoaId`).
+- `manifest.json` e `icon-*.png`: permitem instalar o site na Tela de Início (necessário para push no iPhone).
+
+### Rotina diária (`scripts/`, GitHub Actions)
+- `.github/workflows/avisos.yml`: todo dia às 07:17 (Brasília), ou manualmente em Actions → "Avisos diários" → Run workflow.
+  - `modo: diagnostico` só busca e mostra no log, sem gravar.
+  - `semear_pautas` grava a coleção `pautas` a partir de `scripts/pautas.json` (os ids precisam bater com `PAUTAS` do `app.js`).
+- `scripts/casas/*.mjs`: um módulo por casa (Câmara, Senado, Alesp, CMSP), todos no mesmo formato.
+- `.github/workflows/batimento.yml`: commit mensal em `.github/batimento.txt` para o GitHub não desativar o agendamento (60 dias sem atividade em repositório público).
+- Secrets: `FIREBASE_SERVICE_ACCOUNT` (JSON da conta de serviço) e `BREVO_API_KEY`. Variable: `EMAIL_REMETENTE`.
+- Para testar a coleta sem Firebase: `cd scripts && npm install && DRY_RUN=1 node atualizar.mjs`.

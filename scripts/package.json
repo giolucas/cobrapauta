@@ -1,0 +1,17 @@
+{
+  "name": "cobrapauta-rotina",
+  "private": true,
+  "type": "module",
+  "description": "Rotina diária de avisos do CobraPauta (roda no GitHub Actions).",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "atualizar": "node atualizar.mjs",
+    "teste": "DRY_RUN=1 node atualizar.mjs",
+    "semear": "node semear-pautas.mjs"
+  },
+  "dependencies": {
+    "adm-zip": "0.5.16",
+    "fast-xml-parser": "4.5.0",
+    "firebase-admin": "12.7.0"
+  }
+}

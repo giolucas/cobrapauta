@@ -1,0 +1,25 @@
+name: Batimento mensal
+
+# Em repositório público, o GitHub desativa agendamentos após 60 dias sem atividade.
+# Este commit mensal (um carimbo de data) mantém a rotina de avisos ativa.
+on:
+  schedule:
+    - cron: '43 13 1 * *'   # dia 1 de cada mês, 13:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  carimbo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Atualizar carimbo e fazer commit
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/batimento.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/batimento.txt
+          git commit -m "Batimento mensal $(date -u +%Y-%m)" || echo "Nada a commitar"
+          git push

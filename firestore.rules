@@ -1,0 +1,95 @@
+rules_version = '2';
+
+// Regras do CobraPauta.
+// - pautas, proposicoes e pessoas: leitura pública; escrita só pela rotina (Admin SDK ignora estas regras).
+// - usuarios/{uid} e subcoleções: só o próprio usuário, com e-mail verificado
+//   (contas Google já vêm verificadas; contas de e-mail e senha precisam clicar no link).
+// - avisos: o usuário só lê e marca como lido. Quem cria é a rotina.
+// - Todo o resto é negado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function dono(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+
+    function canaisValidos(c) {
+      return c is map
+        && c.keys().hasOnly(['email', 'push'])
+        && c.email is bool
+        && c.push is bool;
+    }
+
+    function tokensValidos(t) {
+      return t is list && t.size() <= 10;
+    }
+
+    match /pautas/{pautaId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /proposicoes/{proposicaoId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /pessoas/{pessoaId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /usuarios/{uid} {
+      allow read: if dono(uid);
+
+      allow create: if dono(uid)
+        && request.resource.data.keys().hasOnly(['email', 'provedores', 'canaisAviso', 'fcmTokens', 'criadoEm'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.provedores is list
+        && canaisValidos(request.resource.data.canaisAviso)
+        && tokensValidos(request.resource.data.get('fcmTokens', []))
+        && request.resource.data.criadoEm == request.time;
+
+      // ultimoResumoEm e resumoPendente são só da rotina.
+      allow update: if dono(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'provedores', 'canaisAviso', 'fcmTokens'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.provedores is list
+        && canaisValidos(request.resource.data.canaisAviso)
+        && tokensValidos(request.resource.data.get('fcmTokens', []));
+
+      allow delete: if false;
+
+      match /pautas/{pautaId} {
+        allow read, delete: if dono(uid);
+        allow create, update: if dono(uid)
+          && request.resource.data.keys().hasOnly(['pautaId', 'desde'])
+          && request.resource.data.pautaId == pautaId
+          && request.resource.data.desde == request.time;
+      }
+
+      match /seguindo/{pessoaId} {
+        allow read, delete: if dono(uid);
+        allow create, update: if dono(uid)
+          && request.resource.data.keys().hasOnly(['pessoaId', 'desde'])
+          && request.resource.data.pessoaId == pessoaId
+          && request.resource.data.desde == request.time;
+      }
+
+      match /avisos/{avisoId} {
+        allow read: if dono(uid);
+        allow update: if dono(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lido'])
+          && request.resource.data.lido is bool;
+        allow create, delete: if false;
+      }
+    }
+
+    // Qualquer outro caminho (inclusive /sistema, usado pela rotina) é negado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

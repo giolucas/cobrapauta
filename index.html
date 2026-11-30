@@ -10,6 +10,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6D3FE8">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CobraPauta">
 </head>
 <body>
 
@@ -22,11 +27,13 @@
       <span class="logo__text">Cobra<b>Pauta</b></span>
     </a>
     <nav class="nav__links" id="menu" aria-label="Principal">
+      <a href="#como-funciona" class="nav__m">Como funciona</a>
       <a href="#pautas">Pautas</a>
       <a href="#quem-defende">Quem defende</a>
       <a href="#acao">Cobrar</a>
       <a href="#dados">Dados</a>
     </nav>
+    <a href="#conta" class="btn btn--ghost btn--sm nav__login" id="navLogin">Entrar</a>
     <a href="#como-funciona" class="btn btn--primary btn--sm nav__cta">Como funciona</a>
     <button class="nav__toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
       <span></span><span></span>
@@ -149,11 +156,14 @@
         <div class="panel">
           <div class="panel__head">
             <h3>Quem defende as suas pautas</h3>
-            <span class="panel__count" id="peopleCount">0 pessoas</span>
+            <span class="panel__head-side">
+              <span class="tag tag--dashed" id="peopleExample">Exemplo fictício</span>
+              <span class="panel__count" id="peopleCount">0 pessoas</span>
+            </span>
           </div>
           <ul class="people" id="peopleList" aria-live="polite"></ul>
         </div>
-        <p class="footnote">Exemplos ilustrativos, com nomes e partidos fictícios. Não é recomendação de voto.</p>
+        <p class="footnote" id="peopleNote">Exemplos ilustrativos, com nomes e partidos fictícios. Não é recomendação de voto.</p>
       </div>
     </div>
   </section>
@@ -222,6 +232,99 @@
           </div>
         </div>
         <p class="footnote">Exemplos ilustrativos de avisos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUA CONTA -->
+  <section class="section section--tint" id="conta">
+    <div class="container split split--wide split--top">
+      <div>
+        <p class="eyebrow">Sua conta</p>
+        <h2 class="h2">Sua conta</h2>
+        <p class="lead">Entre para o portal guardar as suas pautas e as pessoas que você segue, e avisar você a cada novidade.</p>
+        <ul class="dots">
+          <li>Suas pautas salvas em qualquer aparelho</li>
+          <li>Siga quem defende as suas pautas</li>
+          <li>Avisos por e-mail e push</li>
+        </ul>
+      </div>
+
+      <div class="panel conta" id="contaBox" data-estado="carregando" aria-live="polite">
+        <div data-quando="carregando">
+          <p class="conta__carregando">Carregando sua conta…</p>
+        </div>
+
+        <div data-quando="indisponivel" hidden>
+          <h3>Login em breve</h3>
+          <p class="conta__texto">A área de conta está sendo preparada. Enquanto isso, você pode explorar as pautas e os exemplos.</p>
+        </div>
+
+        <div data-quando="deslogado" hidden>
+          <div class="conta__abas" role="tablist" aria-label="Entrar ou criar conta">
+            <button type="button" role="tab" data-aba="entrar" aria-selected="true">Entrar</button>
+            <button type="button" role="tab" data-aba="criar" aria-selected="false">Criar conta</button>
+          </div>
+          <button type="button" class="btn btn--ghost conta__google" id="contaGoogle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>
+            Continuar com Google
+          </button>
+          <div class="conta__ou"><span>ou com e-mail</span></div>
+          <form class="conta__form" id="contaForm" novalidate>
+            <label for="contaEmail">E-mail</label>
+            <input id="contaEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="nome@email.com">
+            <label for="contaSenha">Senha</label>
+            <input id="contaSenha" type="password" autocomplete="current-password" required minlength="8">
+            <p class="conta__dica" id="contaSenhaDica" hidden>Mínimo de 8 caracteres. Vamos enviar um link para confirmar seu e-mail.</p>
+            <button class="btn btn--primary" type="submit" id="contaSubmit">Entrar</button>
+            <button class="link link--btn conta__esqueci" type="button" id="contaEsqueci">Esqueci minha senha</button>
+          </form>
+        </div>
+
+        <div data-quando="verificar" hidden>
+          <h3>Confirme seu e-mail</h3>
+          <p class="conta__texto">Enviamos um link para <b id="contaVerificarEmail"></b>. Abra o e-mail, toque no link e volte aqui.</p>
+          <div class="conta__acoes">
+            <button class="btn btn--primary" type="button" id="contaJaVerifiquei">Já confirmei</button>
+            <button class="btn btn--ghost" type="button" id="contaReenviar">Reenviar link</button>
+          </div>
+          <button class="link link--btn" type="button" data-sair>Sair</button>
+        </div>
+
+        <div data-quando="logado" hidden>
+          <div class="conta__quem">
+            <span class="avatar" id="contaAvatar" aria-hidden="true">?</span>
+            <div><span class="conta__rotulo">Conectado como</span><b id="contaQuem"></b></div>
+            <button class="btn btn--ghost btn--sm" type="button" data-sair>Sair</button>
+          </div>
+          <h3 class="conta__sub">Receber avisos por</h3>
+          <label class="switch">
+            <input type="checkbox" id="canalEmail">
+            <span class="switch__track" aria-hidden="true"></span>
+            <span class="switch__texto"><b>E-mail</b><small>Um resumo por dia, só quando houver novidade.</small></span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="canalPush">
+            <span class="switch__track" aria-hidden="true"></span>
+            <span class="switch__texto"><b>Push</b><small id="canalPushDica">Notificação no celular ou computador a cada novidade.</small></span>
+          </label>
+          <p class="conta__dica">Suas pautas do passo 1 e as pessoas que você segue ficam salvas na sua conta.</p>
+        </div>
+
+        <p class="form-msg" id="contaMsg" role="status"></p>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="panel avisos" id="avisosBox" hidden>
+        <div class="panel__head">
+          <h3>Seus avisos</h3>
+          <span class="panel__head-side">
+            <span class="panel__count" id="avisosCount"></span>
+            <button class="link link--btn" type="button" id="avisosLerTodos" hidden>Marcar todos como lidos</button>
+          </span>
+        </div>
+        <ul class="avisos__lista" id="avisosLista"></ul>
       </div>
     </div>
   </section>
@@ -326,6 +429,9 @@
   </form>
 </dialog>
 
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
 <script src="app.js"></script>
+<script type="module" src="firebase.js"></script>
 </body>
 </html>
