@@ -4,12 +4,12 @@
 
 // Configuração do web app (é pública por natureza; a proteção fica nas regras do Firestore).
 export const firebaseConfig = {
-  apiKey: '',
+  apiKey: 'AIzaSyCMEZyJNEAnhIsGXHSckLGFWLDOJAhVKO8',
   authDomain: 'cobrapauta.firebaseapp.com',
   projectId: 'cobrapauta',
   storageBucket: 'cobrapauta.firebasestorage.app',
   messagingSenderId: '102750458202',
-  appId: '',
+  appId: '1:102750458202:web:ccd2b09174560218b96363',
 };
 // Chave pública VAPID (Configurações do projeto → Cloud Messaging → Certificados push da Web).
 const VAPID_KEY = '';
