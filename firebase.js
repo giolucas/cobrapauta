@@ -12,7 +12,7 @@ export const firebaseConfig = {
   appId: '1:102750458202:web:ccd2b09174560218b96363',
 };
 // Chave pública VAPID (Configurações do projeto → Cloud Messaging → Certificados push da Web).
-const VAPID_KEY = '';
+const VAPID_KEY = 'BEpk8ef-Aa6yx5cAgmpwpeI3uRG94poaE6DmXYNCy5renUkL0ApXkY7ZODdtg7CIfPdE-23Zov4kImL_xt2YWpU';
 
 const V = '10.14.1';
 const CDN = `https://www.gstatic.com/firebasejs/${V}`;
