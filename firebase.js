@@ -56,7 +56,11 @@ const ERROS = {
 };
 const traduz = (e) => ERROS[e?.code] || 'Algo deu errado. Tente de novo em instantes.';
 
-if (!firebaseConfig.apiKey || !firebaseConfig.appId) {
+if (!CP) {
+  // app.js antigo em cache (sem a ponte window.CobraPauta): pede para recarregar.
+  estado('indisponivel');
+  mensagem('Atualizamos o site. Recarregue a página para entrar.', 'erro');
+} else if (!firebaseConfig.apiKey || !firebaseConfig.appId) {
   estado('indisponivel');
 } else {
   iniciar().catch((e) => {
