@@ -83,17 +83,18 @@ export async function coletar({ desde, ate, log }) {
     const id = String(campo(a, CAMPOS.id) ?? '');
     const data = String(campo(a, CAMPOS.dataAndamento) ?? '').slice(0, 10);
     if (!id || !data || data < desde || data > ate) continue;
-    const atual = ultimoPorDoc.get(id);
-    const dataCompleta = String(campo(a, CAMPOS.dataAndamento));
-    if (!atual || dataCompleta > atual.data) {
-      ultimoPorDoc.set(id, { data: dataCompleta, descricao: String(campo(a, CAMPOS.descricaoAndamento) ?? '') });
-    }
+    const lista = ultimoPorDoc.get(id) || [];
+    lista.push({ data: String(campo(a, CAMPOS.dataAndamento)), descricao: String(campo(a, CAMPOS.descricaoAndamento) ?? '') });
+    ultimoPorDoc.set(id, lista);
   }
   const candidatos = [];
   for (const p of registros(xmlProp)) {
     const id = String(campo(p, CAMPOS.id) ?? '');
-    const tram = ultimoPorDoc.get(id);
-    if (!tram) continue;
+    const andamentosDoc = ultimoPorDoc.get(id);
+    if (!andamentosDoc) continue;
+    andamentosDoc.sort((a, b) => a.data.localeCompare(b.data));
+    const iso = (d) => new Date(d.length <= 10 ? d + 'T12:00:00-03:00' : d).toISOString();
+    const tram = andamentosDoc.at(-1);
     const sigla = String(campo(p, CAMPOS.sigla) ?? '').toUpperCase();
     if (sigla && !TIPOS.has(sigla)) continue;
     candidatos.push({
@@ -104,7 +105,8 @@ export async function coletar({ desde, ate, log }) {
       ano: Number(campo(p, CAMPOS.ano)) || null,
       ementa: String(campo(p, CAMPOS.ementa) ?? ''),
       url: `https://www.al.sp.gov.br/propositura/?id=${encodeURIComponent(id)}`,
-      ultimaTramitacao: { data: new Date(tram.data.length <= 10 ? tram.data + 'T12:00:00-03:00' : tram.data).toISOString(), descricao: tram.descricao },
+      ultimaTramitacao: { data: iso(tram.data), descricao: tram.descricao },
+      eventos: andamentosDoc.slice(-5).map((a) => ({ data: iso(a.data), descricao: a.descricao })),
     });
   }
   cache = null;

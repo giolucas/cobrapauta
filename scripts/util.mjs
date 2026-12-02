@@ -100,6 +100,7 @@ export function corta(texto, max) {
  *   sigla, numero, ano, ementa,
  *   url,                                   // página pública da proposição
  *   ultimaTramitacao: { data, descricao }, // data em ISO
+ *   eventos: [{ data, descricao }],         // até 5 últimas tramitações, da mais antiga para a mais nova
  *   temas: number[],                       // só a Câmara preenche (codTema)
  *   autores: [{ idExterno, nome, cargo, partido, uf, nivel }]
  * }

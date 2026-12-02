@@ -28,3 +28,9 @@ python3 -m http.server 8000
 - `.github/workflows/batimento.yml`: commit mensal em `.github/batimento.txt` para o GitHub não desativar o agendamento (60 dias sem atividade em repositório público).
 - Secrets: `FIREBASE_SERVICE_ACCOUNT` (JSON da conta de serviço) e `BREVO_API_KEY`. Variable: `EMAIL_REMETENTE`.
 - Para testar a coleta sem Firebase: `cd scripts && npm install && DRY_RUN=1 node atualizar.mjs`.
+
+## Painel (área logada, Fluent 2)
+- `painel.html`, `painel.css`, `painel.js`: menu lateral com **Novidades**, **Minhas pautas**, **Pessoas**, **Avisos** e **Configurações**. Usa os Fluent UI Web Components v3 (Fluent 2) via jsDelivr, com a cor da marca do CobraPauta e tema claro/escuro automático.
+- `nucleo.js`: configuração do Firebase, carregamento do Fluent e funções compartilhadas com a página inicial.
+- Novidades consultam `proposicoes` por `autorIds` ordenadas por `ultimaTramitacao.data` (índice composto em `firestore.indexes.json`; sem o índice, o painel ordena no navegador e o console mostra o link para criá-lo).
+- Cada proposição guarda `fonte`, `nivel`, `dataPublicacao`, `coletadoEm`, `url` e as últimas 5 tramitações em `eventos`.

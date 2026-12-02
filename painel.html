@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Painel · CobraPauta</title>
+  <meta name="description" content="Suas pautas, as pessoas que você segue e as novidades das casas legislativas.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236D3FE8'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6D3FE8">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="painel.css?v=1">
+</head>
+<body>
+
+<header class="topo">
+  <button class="topo__menu" id="abrirMenu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <a href="index.html" class="marca" aria-label="CobraPauta, página inicial">
+    <span class="marca__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8"/></svg></span>
+    <span class="marca__texto">Cobra<b>Pauta</b></span>
+  </a>
+  <div class="topo__usuario" id="topoUsuario" hidden>
+    <fluent-avatar id="topoAvatar" size="32" color="brand"></fluent-avatar>
+    <span class="topo__email" id="topoEmail"></span>
+  </div>
+</header>
+
+<div class="casca">
+  <nav class="menu" id="menu" aria-label="Painel">
+    <a class="menu__item" href="#novidades" data-vista="novidades">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg>
+      <span>Novidades</span>
+    </a>
+    <a class="menu__item" href="#pautas" data-vista="pautas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4 4L19 7"/></svg>
+      <span>Minhas pautas</span>
+      <span class="menu__contador" id="contPautas"></span>
+    </a>
+    <a class="menu__item" href="#pessoas" data-vista="pessoas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18 14.8c1.9.7 3 2.4 3.5 5.2"/></svg>
+      <span>Pessoas</span>
+      <span class="menu__contador" id="contSeguindo"></span>
+    </a>
+    <a class="menu__item" href="#avisos" data-vista="avisos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>
+      <span>Avisos</span>
+      <fluent-counter-badge id="contAvisos" count="0" size="small" color="brand" hidden></fluent-counter-badge>
+    </a>
+    <a class="menu__item" href="#configuracoes" data-vista="configuracoes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+      <span>Configurações</span>
+    </a>
+    <div class="menu__rodape">
+      <a class="menu__voltar" href="index.html">← Voltar ao site</a>
+    </div>
+  </nav>
+  <div class="veu" id="veu" hidden></div>
+
+  <main class="conteudo" id="conteudo">
+    <!-- Carregando -->
+    <section class="vista" data-estado="carregando">
+      <div class="centro"><fluent-spinner size="medium"></fluent-spinner><p>Carregando seu painel…</p></div>
+    </section>
+
+    <!-- Sem login -->
+    <section class="vista" data-estado="deslogado" hidden>
+      <div class="cartao cartao--estreito">
+        <h1 class="titulo1">Entre para ver seu painel</h1>
+        <p class="corpo">O painel guarda suas pautas, as pessoas que você segue e as novidades de cada uma.</p>
+        <fluent-anchor-button appearance="primary" href="index.html#conta">Entrar ou criar conta</fluent-anchor-button>
+      </div>
+    </section>
+
+    <!-- E-mail não confirmado -->
+    <section class="vista" data-estado="verificar" hidden>
+      <div class="cartao cartao--estreito">
+        <h1 class="titulo1">Confirme seu e-mail</h1>
+        <p class="corpo">Enviamos um link para <b id="verificarEmail"></b>. Abra o e-mail, toque no link e volte aqui.</p>
+        <div class="acoes">
+          <fluent-button appearance="primary" id="jaConfirmei">Já confirmei</fluent-button>
+          <fluent-button id="reenviar">Reenviar link</fluent-button>
+          <fluent-button appearance="subtle" data-sair>Sair</fluent-button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Erro -->
+    <section class="vista" data-estado="erro" hidden>
+      <fluent-message-bar intent="error" layout="multiline" id="erroMsg">Não foi possível carregar o painel. Recarregue a página.</fluent-message-bar>
+    </section>
+
+    <!-- NOVIDADES -->
+    <section class="vista" data-vista="novidades" hidden>
+      <header class="cabecalho">
+        <div>
+          <h1 class="titulo1">Novidades</h1>
+          <p class="corpo corpo--suave">O mais recente de cada pessoa que você segue, direto das casas legislativas.</p>
+        </div>
+        <fluent-button appearance="subtle" id="atualizarNovidades">Atualizar</fluent-button>
+      </header>
+      <div class="filtros">
+        <fluent-tablist id="filtroNivelNovidades" size="small" aria-label="Esfera">
+          <fluent-tab id="nov-todas">Todas</fluent-tab>
+          <fluent-tab id="nov-municipal">Municipal</fluent-tab>
+          <fluent-tab id="nov-estadual">Estadual</fluent-tab>
+          <fluent-tab id="nov-federal">Federal</fluent-tab>
+        </fluent-tablist>
+        <label class="seletor">
+          <span class="rotulo">Pessoa</span>
+          <select id="filtroPessoa"><option value="">Todas as pessoas que sigo</option></select>
+        </label>
+      </div>
+      <div id="avisoEstadual"></div>
+      <ul class="lista" id="listaNovidades" aria-live="polite"></ul>
+    </section>
+
+    <!-- MINHAS PAUTAS -->
+    <section class="vista" data-vista="pautas" hidden>
+      <header class="cabecalho">
+        <div>
+          <h1 class="titulo1">Minhas pautas</h1>
+          <p class="corpo corpo--suave">Marque os temas que você quer acompanhar. As escolhas ficam salvas na sua conta.</p>
+        </div>
+      </header>
+      <div class="grade-pautas" id="gradePautas"></div>
+      <div class="rodape-vista">
+        <fluent-anchor-button appearance="primary" href="#pessoas">Escolher pessoas dessas pautas →</fluent-anchor-button>
+      </div>
+    </section>
+
+    <!-- PESSOAS -->
+    <section class="vista" data-vista="pessoas" hidden>
+      <header class="cabecalho">
+        <div>
+          <h1 class="titulo1">Pessoas</h1>
+          <p class="corpo corpo--suave">Escolha uma pauta e siga quem apresentou proposições sobre ela.</p>
+        </div>
+      </header>
+      <div class="filtros filtros--coluna">
+        <fluent-tablist id="abasPautas" aria-label="Pauta"></fluent-tablist>
+        <fluent-tablist id="filtroNivelPessoas" size="small" aria-label="Esfera">
+          <fluent-tab id="pes-todas">Todas</fluent-tab>
+          <fluent-tab id="pes-municipal">Municipal</fluent-tab>
+          <fluent-tab id="pes-estadual">Estadual</fluent-tab>
+          <fluent-tab id="pes-federal">Federal</fluent-tab>
+        </fluent-tablist>
+      </div>
+      <ul class="lista lista--pessoas" id="listaPessoas" aria-live="polite"></ul>
+      <div class="rodape-vista">
+        <fluent-anchor-button appearance="primary" href="#novidades">Ver novidades de quem eu sigo →</fluent-anchor-button>
+      </div>
+    </section>
+
+    <!-- AVISOS -->
+    <section class="vista" data-vista="avisos" hidden>
+      <header class="cabecalho">
+        <div>
+          <h1 class="titulo1">Avisos</h1>
+          <p class="corpo corpo--suave" id="avisosResumo">Os avisos que também chegam por e-mail e push.</p>
+        </div>
+        <fluent-button appearance="subtle" id="lerTodos" hidden>Marcar todos como lidos</fluent-button>
+      </header>
+      <ul class="lista" id="listaAvisos"></ul>
+    </section>
+
+    <!-- CONFIGURAÇÕES -->
+    <section class="vista" data-vista="configuracoes" hidden>
+      <header class="cabecalho">
+        <div>
+          <h1 class="titulo1">Configurações</h1>
+          <p class="corpo corpo--suave">Como você quer receber os avisos.</p>
+        </div>
+      </header>
+      <div class="cartao">
+        <div class="linha-config">
+          <div><b class="subtitulo">E-mail</b><p class="legenda">Um resumo por dia, só quando houver novidade.</p></div>
+          <fluent-switch id="canalEmail" aria-label="Avisos por e-mail"></fluent-switch>
+        </div>
+        <fluent-divider></fluent-divider>
+        <div class="linha-config">
+          <div><b class="subtitulo">Push</b><p class="legenda" id="dicaPush">Notificação no celular ou computador a cada novidade.</p></div>
+          <fluent-switch id="canalPush" aria-label="Notificações push"></fluent-switch>
+        </div>
+      </div>
+      <div class="cartao">
+        <div class="linha-config">
+          <div><b class="subtitulo">Conta</b><p class="legenda" id="contaEmail"></p></div>
+          <fluent-button data-sair>Sair</fluent-button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="painel.js?v=1"></script>
+</body>
+</html>

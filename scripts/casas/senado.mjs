@@ -56,8 +56,13 @@ export async function detalhar(c) {
       uf: a.uf || '',
       nivel: 'federal',
     }));
+  const eventos = informes.slice(-5).map((i) => ({
+    data: new Date(String(i.data).replace(' ', 'T') + '-03:00').toISOString(),
+    descricao: (i.descricao || '') + (i.colegiado?.sigla ? ` (${i.colegiado.sigla})` : ''),
+  }));
   return {
     ...c,
+    eventos,
     ultimaTramitacao: ultimo
       ? { data: new Date(String(ultimo.data).replace(' ', 'T') + '-03:00').toISOString(), descricao: (ultimo.descricao || '') + colegiado }
       : { data: d.dataSituacaoAtual ? new Date(d.dataSituacaoAtual + 'T12:00:00-03:00').toISOString() : null, descricao: d.situacaoAtual || '' },

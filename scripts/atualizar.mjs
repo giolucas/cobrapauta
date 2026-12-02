@@ -83,6 +83,20 @@ async function vincular(casas, pautas) {
   return vinculadas;
 }
 
+const FONTES = {
+  camara: { nome: 'Câmara dos Deputados · Dados Abertos', nivel: 'federal' },
+  senado: { nome: 'Senado Federal · Dados Abertos', nivel: 'federal' },
+  alesp: { nome: 'Assembleia Legislativa de SP · Dados Abertos', nivel: 'estadual' },
+  cmsp: { nome: 'Câmara Municipal de São Paulo · SPLEGIS', nivel: 'municipal' },
+};
+
+/** Junta o histórico guardado com o novo, sem repetir, e fica com os 5 mais recentes. */
+function juntarEventos(antigos = [], novos = [], ultima) {
+  const todos = [...antigos, ...novos, ...(ultima ? [ultima] : [])].filter((e) => e?.data);
+  const unicos = new Map(todos.map((e) => [`${e.data}|${e.descricao}`, { data: e.data, descricao: corta(e.descricao, 300) }]));
+  return [...unicos.values()].sort((a, b) => a.data.localeCompare(b.data)).slice(-5);
+}
+
 const idProposicao = (p) => `${p.casa}-${p.idExterno}`.replace(/\//g, '_');
 const idPessoa = (casa, idExterno) => `${casa}-${idExterno}`.replace(/\//g, '_');
 
@@ -104,6 +118,8 @@ async function gravarMudancas(vinculadas, primeiraExecucao) {
       const pautaIds = [...new Set([...(antes?.pautaIds || []), ...p.pautaIds])];
       batch.set(refs[j], {
         casa: p.casa,
+        nivel: FONTES[p.casa]?.nivel || null,
+        fonte: FONTES[p.casa]?.nome || p.casa,
         idExterno: p.idExterno,
         sigla: p.sigla,
         numero: p.numero,
@@ -113,6 +129,9 @@ async function gravarMudancas(vinculadas, primeiraExecucao) {
         pautaIds,
         autorIds,
         ultimaTramitacao: { data: p.ultimaTramitacao.data, descricao: corta(p.ultimaTramitacao.descricao, 500) },
+        eventos: juntarEventos(antes?.eventos, p.eventos, p.ultimaTramitacao),
+        dataPublicacao: p.ultimaTramitacao.data, // quando aconteceu na casa legislativa
+        coletadoEm: FieldValue.serverTimestamp(), // quando a rotina buscou
         atualizadoEm: FieldValue.serverTimestamp(),
       });
       escritasLote++;
@@ -305,9 +324,9 @@ async function enviarEmails(estado) {
 }
 
 // ---------- Execução ----------
-function janela(ultimaExecucao) {
+function janela(ultimaExecucao, diasPrimeiraVez = 2) {
   const ate = hojeISO();
-  const d = ultimaExecucao ? new Date(ultimaExecucao) : new Date(Date.now() - 2 * 86400000);
+  const d = ultimaExecucao ? new Date(ultimaExecucao) : new Date(Date.now() - diasPrimeiraVez * 86400000);
   d.setUTCDate(d.getUTCDate() - 1); // 1 dia de folga para tramitações registradas com atraso
   const limite = new Date(Date.now() - 30 * 86400000);
   const desde = (d < limite ? limite : d).toISOString().slice(0, 10);
@@ -341,7 +360,8 @@ async function principal() {
   const pautas = pautasSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
   if (!pautas.length) throw new Error('Nenhuma pauta ativa no Firestore. Rode o workflow com "semear_pautas" marcado.');
 
-  const { desde, ate } = janela(estado.ultimaExecucao?.toDate?.());
+  // Primeira execução: busca os últimos 30 dias para já haver pessoas e novidades no painel.
+  const { desde, ate } = janela(estado.ultimaExecucao?.toDate?.(), 30);
   log(`Janela: ${desde} a ${ate}`);
 
   const casas = await coletarCasas(desde, ate);
