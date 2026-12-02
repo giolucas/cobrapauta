@@ -54,6 +54,9 @@ const state = {
   selecionadas: new Set(['celulares', 'enel', 'minerais', 'bets']),
   nivel: 'todas',
   rank: 0,
+  pessoasReais: null, // preenchido pelo firebase.js quando há pessoas reais no Firestore
+  seguindo: new Set(),
+  logado: false,
 };
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -75,17 +78,30 @@ $('#pautaChips').addEventListener('click', (e) => {
   const b = e.target.closest('.chip');
   if (!b) return;
   const id = b.dataset.id;
-  state.selecionadas.has(id) ? state.selecionadas.delete(id) : state.selecionadas.add(id);
+  const on = !state.selecionadas.has(id);
+  on ? state.selecionadas.add(id) : state.selecionadas.delete(id);
   renderPautas();
   renderPessoas();
   renderAskOptions();
+  if (CobraPauta.onPautaToggle) CobraPauta.onPautaToggle(id, on);
 });
 
 /* ---------- Passo 2: pessoas ---------- */
+const NIVEL_ROTULO = { federal: 'Federal', estadual: 'Estadual', municipal: 'Municipal' };
+
 function renderPessoas() {
-  const lista = PESSOAS.filter((p) =>
-    state.selecionadas.has(p.pauta) && (state.nivel === 'todas' || p.nivel === state.nivel));
+  const reais = Array.isArray(state.pessoasReais) && state.pessoasReais.length > 0;
+  const base = reais
+    ? state.pessoasReais.filter((p) => (p.pautaIds || []).some((id) => state.selecionadas.has(id)))
+    : PESSOAS.filter((p) => state.selecionadas.has(p.pauta));
+  const lista = base.filter((p) => state.nivel === 'todas' || p.nivel === state.nivel);
+
   $('#peopleCount').textContent = `${lista.length} pessoa${lista.length === 1 ? '' : 's'}`;
+  $('#peopleExample').hidden = reais;
+  $('#peopleNote').textContent = reais
+    ? 'Dados oficiais das casas legislativas. Não é recomendação de voto.'
+    : 'Exemplos ilustrativos, com nomes e partidos fictícios. Não é recomendação de voto.';
+
   const ul = $('#peopleList');
   if (!lista.length) {
     ul.innerHTML = `<li class="empty">${state.selecionadas.size
@@ -94,17 +110,50 @@ function renderPessoas() {
     return;
   }
   const curto = Object.fromEntries(PAUTAS.map((p) => [p.id, p.curto]));
-  ul.innerHTML = lista.map((p, i) => `
-    <li class="person" style="animation-delay:${i * 40}ms">
-      <span class="avatar" aria-hidden="true">${iniciais(p.nome)}</span>
-      <div>
-        <h4>${esc(p.nome)}</h4>
-        <div class="person__role">${esc(p.cargo)} · ${esc(p.partido)} · ${esc(p.uf)}</div>
-        <div class="person__act">${esc(p.acao)}</div>
-      </div>
-      <span class="tag">${esc(curto[p.pauta])}</span>
-    </li>`).join('');
+
+  if (!reais) {
+    ul.innerHTML = lista.map((p, i) => `
+      <li class="person" style="animation-delay:${i * 40}ms">
+        <span class="avatar" aria-hidden="true">${iniciais(p.nome)}</span>
+        <div>
+          <h4>${esc(p.nome)} <span class="tag tag--dashed tag--xs">Exemplo</span></h4>
+          <div class="person__role">${esc(p.cargo)} · ${esc(p.partido)} · ${esc(p.uf)}</div>
+          <div class="person__act">${esc(p.acao)}</div>
+        </div>
+        <span class="tag">${esc(curto[p.pauta])}</span>
+      </li>`).join('');
+    return;
+  }
+
+  ul.innerHTML = lista.map((p, i) => {
+    const segue = state.seguindo.has(p.id);
+    const pautas = (p.pautaIds || []).filter((id) => state.selecionadas.has(id)).map((id) => curto[id] || id);
+    const papel = [p.cargo, p.partido, p.uf].filter(Boolean).map(esc).join(' · ');
+    return `
+      <li class="person" style="animation-delay:${i * 40}ms">
+        <span class="avatar" aria-hidden="true">${iniciais(p.nome)}</span>
+        <div>
+          <h4>${esc(p.nome)}</h4>
+          <div class="person__role">${papel}</div>
+          ${p.atuacao ? `<div class="person__act">${esc(p.atuacao)}</div>` : ''}
+          <div class="person__tags">${pautas.map((t) => `<span class="tag tag--xs">${esc(t)}</span>`).join('')}</div>
+        </div>
+        <button class="chip chip--sm person__follow${segue ? ' is-on' : ''}" data-seguir="${esc(p.id)}" aria-pressed="${segue}">
+          ${segue ? 'Seguindo' : 'Seguir'}
+        </button>
+      </li>`;
+  }).join('');
 }
+
+$('#peopleList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-seguir]');
+  if (!b) return;
+  const id = b.dataset.seguir;
+  const on = !state.seguindo.has(id);
+  on ? state.seguindo.add(id) : state.seguindo.delete(id);
+  renderPessoas();
+  if (CobraPauta.onSeguirToggle) CobraPauta.onSeguirToggle(id, on);
+});
 
 document.querySelector('.refine').addEventListener('click', (e) => {
   const b = e.target.closest('[data-level]');
@@ -207,6 +256,38 @@ menu.addEventListener('click', (e) => {
 });
 const nav = $('.nav');
 window.addEventListener('scroll', () => nav.classList.toggle('is-scrolled', window.scrollY > 8), { passive: true });
+
+/* ---------- Ponte com o firebase.js ---------- */
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { t.hidden = true; }, 4200);
+}
+
+const CobraPauta = {
+  PAUTAS,
+  state,
+  toast,
+  onPautaToggle: null,
+  onSeguirToggle: null,
+  setSelecionadas(ids) {
+    state.selecionadas = new Set(ids);
+    renderPautas();
+    renderPessoas();
+    renderAskOptions();
+  },
+  setPessoasReais(lista) {
+    state.pessoasReais = lista;
+    renderPessoas();
+  },
+  setSeguindo(ids) {
+    state.seguindo = new Set(ids);
+    renderPessoas();
+  },
+};
+window.CobraPauta = CobraPauta;
 
 /* ---------- Init ---------- */
 renderPautas();

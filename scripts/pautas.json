@@ -1,0 +1,87 @@
+[
+  {
+    "id": "celulares",
+    "nome": "Furto e roubo de celulares",
+    "curto": "Celulares",
+    "palavrasChave": ["furto+celular", "roubo+celular", "receptacao+celular", "furto+aparelho telefonico", "roubo+aparelho telefonico", "celulares roubados", "celular roubado", "imei"],
+    "ativa": true
+  },
+  {
+    "id": "ia",
+    "nome": "Marco legal da IA",
+    "curto": "IA",
+    "palavrasChave": ["inteligencia artificial", "sistemas de ia", "sistema de ia"],
+    "ativa": true
+  },
+  {
+    "id": "enel",
+    "nome": "Concessão da Enel em SP",
+    "curto": "Enel em SP",
+    "palavrasChave": ["enel", "distribuidora de energia+sao paulo", "concessionaria de energia+sao paulo", "interrupcao no fornecimento de energia", "falta de energia eletrica", "apagao"],
+    "ativa": true
+  },
+  {
+    "id": "educacao",
+    "nome": "Educação básica",
+    "curto": "Educação",
+    "palavrasChave": ["educacao basica", "educacao infantil", "ensino fundamental", "ensino medio", "creche", "creches", "escola publica", "escolas publicas"],
+    "codTemaCamara": 46,
+    "ativa": true
+  },
+  {
+    "id": "minerais",
+    "nome": "Minerais críticos e terras raras",
+    "curto": "Minerais críticos",
+    "palavrasChave": ["terras raras", "minerais criticos", "minerais estrategicos", "minerio critico", "litio"],
+    "ativa": true
+  },
+  {
+    "id": "universidades",
+    "nome": "Universidades e pesquisa",
+    "curto": "Universidades",
+    "palavrasChave": ["universidade", "universidades", "ensino superior", "pesquisa cientifica", "pos graduacao", "bolsas de pesquisa"],
+    "ativa": true
+  },
+  {
+    "id": "bets",
+    "nome": "Publicidade de bets",
+    "curto": "Bets",
+    "palavrasChave": ["bets", "apostas de quota fixa", "publicidade+apostas", "propaganda+apostas", "jogos de azar online"],
+    "ativa": true
+  },
+  {
+    "id": "mulheres",
+    "nome": "Direitos das mulheres",
+    "curto": "Mulheres",
+    "palavrasChave": ["violencia contra a mulher", "violencia domestica", "feminicidio", "maria da penha", "igualdade salarial", "direitos da mulher", "direitos das mulheres"],
+    "ativa": true
+  },
+  {
+    "id": "lgbt",
+    "nome": "Direitos LGBTQIA+",
+    "curto": "LGBTQIA+",
+    "palavrasChave": ["lgbt", "lgbtqia", "orientacao sexual", "identidade de genero", "homofobia", "transfobia", "pessoas trans", "nome social"],
+    "ativa": true
+  },
+  {
+    "id": "laico",
+    "nome": "Estado laico",
+    "curto": "Estado laico",
+    "palavrasChave": ["estado laico", "laicidade", "liberdade religiosa", "ensino religioso", "liberdade de culto"],
+    "ativa": true
+  },
+  {
+    "id": "moradia",
+    "nome": "Moradia",
+    "curto": "Moradia",
+    "palavrasChave": ["moradia", "habitacao de interesse social", "habitacional", "minha casa minha vida", "aluguel social", "regularizacao fundiaria", "situacao de rua"],
+    "ativa": true
+  },
+  {
+    "id": "alimentacao",
+    "nome": "Alimentação",
+    "curto": "Alimentação",
+    "palavrasChave": ["seguranca alimentar", "alimentacao escolar", "merenda escolar", "combate a fome", "restaurante popular", "restaurantes populares", "cesta basica"],
+    "ativa": true
+  }
+]
