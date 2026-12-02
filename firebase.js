@@ -197,13 +197,18 @@ async function iniciar() {
       $('#contaAvatar').textContent = (u.displayName || u.email || '?').slice(0, 1).toUpperCase();
       estado('logado');
       mensagem('');
+      // Depois de clicar no link de confirmação, o usuário já está verificado,
+      // mas o token guardado no navegador pode continuar dizendo que não (vale até 1 hora).
+      // As regras do Firestore leem o token, então renovamos antes de acessar o banco.
+      const token = await u.getIdTokenResult();
+      if (u.emailVerified && token.claims.email_verified !== true) await u.getIdToken(true);
       await garantirPerfil(u);
       await Promise.all([carregarPautas(), carregarSeguindo()]);
       await carregarPessoas();
       assinarAvisos();
     } catch (err) {
-      console.error(err);
-      mensagem('Não conseguimos carregar sua conta. Recarregue a página.', 'erro');
+      console.error('Falha ao carregar a conta:', err?.code, err?.message);
+      mensagem(`Não conseguimos carregar sua conta. Recarregue a página. (código: ${err?.code || 'desconhecido'})`, 'erro');
     }
   }
 
