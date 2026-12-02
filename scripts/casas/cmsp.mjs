@@ -36,7 +36,9 @@ export async function coletar({ desde, ate, log }) {
     }
   }
   const candidatos = [...porChave.entries()].map(([id, m]) => {
-    const ultimo = m.eventos.sort((a, b) => String(a.Data).localeCompare(String(b.Data))).at(-1);
+    const ordenados = m.eventos.sort((a, b) => String(a.Data).localeCompare(String(b.Data)));
+    const ultimo = ordenados.at(-1);
+    const limpa = (d) => String(d || '').replace(/^Matéria [^:]+:\s*/, '');
     return {
       casa: 'cmsp',
       idExterno: id,
@@ -46,8 +48,9 @@ export async function coletar({ desde, ate, log }) {
       ementa: m.Ementa,
       url: 'https://splegisconsulta.saopaulo.sp.leg.br/', // consulta pública (busca por tipo, número e ano)
       ultimaTramitacao: ultimo
-        ? { data: new Date(ultimo.Data + '-03:00').toISOString(), descricao: String(ultimo.Descricao || '').replace(/^Matéria [^:]+:\s*/, '') }
+        ? { data: new Date(ultimo.Data + '-03:00').toISOString(), descricao: limpa(ultimo.Descricao) }
         : null,
+      eventos: ordenados.slice(-5).map((e) => ({ data: new Date(e.Data + '-03:00').toISOString(), descricao: limpa(e.Descricao) })),
       _autores: (m.Autores || []).slice(0, 5),
     };
   });

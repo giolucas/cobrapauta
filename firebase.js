@@ -2,17 +2,7 @@
 // Carregado como módulo depois do app.js; conversa com ele por window.CobraPauta.
 // Sem configuração (apiKey vazia), o site segue funcionando com os exemplos e a conta mostra "em breve".
 
-// Configuração do web app (é pública por natureza; a proteção fica nas regras do Firestore).
-export const firebaseConfig = {
-  apiKey: 'AIzaSyCMEZyJNEAnhIsGXHSckLGFWLDOJAhVKO8',
-  authDomain: 'cobrapauta.firebaseapp.com',
-  projectId: 'cobrapauta',
-  storageBucket: 'cobrapauta.firebasestorage.app',
-  messagingSenderId: '102750458202',
-  appId: '1:102750458202:web:ccd2b09174560218b96363',
-};
-// Chave pública VAPID (Configurações do projeto → Cloud Messaging → Certificados push da Web).
-const VAPID_KEY = 'BEpk8ef-Aa6yx5cAgmpwpeI3uRG94poaE6DmXYNCy5renUkL0ApXkY7ZODdtg7CIfPdE-23Zov4kImL_xt2YWpU';
+import { firebaseConfig, VAPID_KEY } from './nucleo.js?v=1';
 
 const V = '10.14.1';
 const CDN = `https://www.gstatic.com/firebasejs/${V}`;
@@ -89,6 +79,7 @@ async function iniciar() {
 
   // ---------- Formulário de e-mail e senha ----------
   let modoForm = 'entrar';
+  let acabouDeEntrar = false;
   const form = $('#contaForm');
   const botaoForm = $('#contaSubmit');
   document.querySelectorAll('[data-aba]').forEach((b) => b.addEventListener('click', () => {
@@ -112,6 +103,7 @@ async function iniciar() {
         const cred = await A.createUserWithEmailAndPassword(auth, email, senha);
         await A.sendEmailVerification(cred.user, { url: URL_VOLTA });
       } else {
+        acabouDeEntrar = true;
         await A.signInWithEmailAndPassword(auth, email, senha);
       }
       form.reset();
@@ -139,6 +131,7 @@ async function iniciar() {
     const provider = new A.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
+      acabouDeEntrar = true;
       await A.signInWithPopup(auth, provider);
     } catch (err) {
       if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
@@ -176,10 +169,12 @@ async function iniciar() {
       CP.setPessoasReais(null);
       CP.setSeguindo([]);
       ui.navLogin.textContent = 'Entrar';
+      ui.navLogin.href = '#conta';
       estado('deslogado');
       return;
     }
-    ui.navLogin.textContent = 'Sua conta';
+    ui.navLogin.textContent = 'Meu painel';
+    ui.navLogin.href = 'painel.html';
     const usaSenha = u.providerData.some((p) => p.providerId === 'password');
     if (usaSenha && !u.emailVerified) {
       $('#contaVerificarEmail').textContent = u.email;
@@ -206,6 +201,7 @@ async function iniciar() {
       await Promise.all([carregarPautas(), carregarSeguindo()]);
       await carregarPessoas();
       assinarAvisos();
+      if (acabouDeEntrar) { location.href = 'painel.html'; return; }
     } catch (err) {
       console.error('Falha ao carregar a conta:', err?.code, err?.message);
       mensagem(`Não conseguimos carregar sua conta. Recarregue a página. (código: ${err?.code || 'desconhecido'})`, 'erro');
